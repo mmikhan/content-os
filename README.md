@@ -40,6 +40,18 @@ pnpm run dev
 
 Open [http://localhost:3001](http://localhost:3001) in your browser to see the fullstack application.
 
+## AI writing
+
+Customers bring their own AI keys. Each workspace stores them encrypted with `CREDENTIAL_ENCRYPTION_KEY`, which is 32 random bytes in base64. Add one to `apps/web/.env`:
+
+```bash
+echo "CREDENTIAL_ENCRYPTION_KEY=$(openssl rand -base64 32)" >> apps/web/.env
+```
+
+Use a different key for each environment and back up the production one. If it changes or gets lost, no saved AI key can be read and every customer has to add theirs again.
+
+`packages/ai` holds the providers, prompts and X text rules. The browser may import `@content-os/ai/catalog` and `@content-os/ai/text`; the other files are for the server. Bots run in the background through `apps/web/src/workflows/bot-run.ts`.
+
 ## UI Customization
 
 React web apps in this stack share shadcn/ui primitives through `packages/ui`.
@@ -100,6 +112,7 @@ content-os/
 │   └── web/         # Fullstack application (Next.js)
 ├── packages/
 │   ├── ui/          # Shared shadcn/ui components and styles
+│   ├── ai/          # AI providers, prompts and text rules
 │   ├── api/         # API layer / business logic
 │   ├── auth/        # Authentication configuration & logic
 │   └── db/          # Database schema & queries
