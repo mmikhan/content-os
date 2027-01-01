@@ -1,31 +1,18 @@
+import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { authClient } from "@/lib/auth-client";
-
 import { auth } from "../../services";
-import Dashboard from "./dashboard";
+import { Dashboard } from "./dashboard";
+
+export const metadata: Metadata = { title: "Dashboard · Content OS" };
 
 export default async function DashboardPage() {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
+  const session = await auth.api.getSession({ headers: await headers() });
 
   if (!session?.user) {
     redirect("/login");
   }
 
-  const { data: customerState } = await authClient.customer.state({
-    fetchOptions: {
-      headers: await headers(),
-    },
-  });
-
-  return (
-    <div>
-      <h1>Dashboard</h1>
-      <p>Welcome {session.user.name}</p>
-      <Dashboard session={session} customerState={customerState} />
-    </div>
-  );
+  return <Dashboard />;
 }

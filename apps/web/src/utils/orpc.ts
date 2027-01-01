@@ -9,10 +9,13 @@ import {
 } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-export function createQueryClient() {
-  return new QueryClient({
+export const createQueryClient = () =>
+  new QueryClient({
     queryCache: new QueryCache({
       onError: (error, query) => {
+        if (query.meta?.silent) {
+          return;
+        }
         toast.error(`Error: ${error.message}`, {
           action: {
             label: "retry",
@@ -24,18 +27,17 @@ export function createQueryClient() {
       },
     }),
   });
-}
 
 let browserQueryClient: QueryClient | undefined;
 
-export function getQueryClient() {
+export const getQueryClient = () => {
   if (environmentManager.isServer()) {
     return createQueryClient();
   }
 
   browserQueryClient ??= createQueryClient();
   return browserQueryClient;
-}
+};
 
 export const link = new RPCLink({
   url: `${typeof window === "undefined" ? "http://localhost:3001" : window.location.origin}/api/rpc`,

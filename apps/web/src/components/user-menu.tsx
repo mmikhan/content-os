@@ -14,6 +14,8 @@ import { useRouter } from "next/navigation";
 
 import { authClient } from "@/lib/auth-client";
 
+import { BillingMenuItem } from "./billing-menu-item";
+
 export default function UserMenu() {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
@@ -24,9 +26,13 @@ export default function UserMenu() {
 
   if (!session) {
     return (
-      <Link href="/login">
-        <Button variant="outline">Sign In</Button>
-      </Link>
+      <Button
+        nativeButton={false}
+        render={<Link href="/login" />}
+        variant="outline"
+      >
+        Sign In
+      </Button>
     );
   }
 
@@ -35,11 +41,12 @@ export default function UserMenu() {
       <DropdownMenuTrigger render={<Button variant="outline" />}>
         {session.user.name}
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="bg-card">
+      <DropdownMenuContent align="end" className="bg-card">
         <DropdownMenuGroup>
           <DropdownMenuLabel>My Account</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem>{session.user.email}</DropdownMenuItem>
+          <DropdownMenuItem disabled>{session.user.email}</DropdownMenuItem>
+          <BillingMenuItem />
           <DropdownMenuItem
             variant="destructive"
             onClick={() => {
