@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 
-import { auth } from "../../services";
-import { Dashboard } from "./dashboard";
+import { SignedIn } from "@/components/signed-in";
+
+import { Dashboard, DashboardSkeleton } from "./dashboard";
 
 export const metadata: Metadata = { title: "Dashboard · Content OS" };
 
-export default async function DashboardPage() {
-  const session = await auth.api.getSession({ headers: await headers() });
-
-  if (!session?.user) {
-    redirect("/auth/sign-in");
-  }
-
-  return <Dashboard />;
+export default function DashboardPage() {
+  return (
+    <main className="bg-muted/40 px-4 py-6 lg:px-6">
+      <div className="mx-auto flex max-w-[1500px] flex-col gap-6">
+        <SignedIn fallback={<DashboardSkeleton />}>
+          <Dashboard />
+        </SignedIn>
+      </div>
+    </main>
+  );
 }

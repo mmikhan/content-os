@@ -14,6 +14,8 @@ const PATHS = new Set<string>([
   viewPaths.auth.signUp,
 ]);
 
+export const generateStaticParams = () => [...PATHS].map((path) => ({ path }));
+
 export default async function AuthPage({
   params,
 }: {

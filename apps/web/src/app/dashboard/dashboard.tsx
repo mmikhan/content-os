@@ -114,9 +114,30 @@ const Loaded = ({ now, overview }: { now: number; overview: Overview }) => {
   );
 };
 
-const Content = () => {
+export const DashboardSkeleton = () => (
+  <>
+    <Skeleton className="h-8 w-72" />
+    <Skeleton className="h-96 w-full" />
+    <Skeleton className="h-36 w-full" />
+  </>
+);
+
+// Sample bots look busy forever, so only real ones are worth polling for.
+const isBusy = (overview: Overview | null | undefined) =>
+  Boolean(
+    overview &&
+    !overview.workspace.isSample &&
+    overview.runs.some(
+      ({ status }) => status === "queued" || status === "running"
+    )
+  );
+
+export const Dashboard = () => {
   const overview = useQuery(
-    orpc.dashboard.get.queryOptions({ refetchInterval: 15_000 })
+    orpc.dashboard.get.queryOptions({
+      refetchInterval: ({ state }) => (isBusy(state.data) ? 3000 : false),
+      staleTime: 30_000,
+    })
   );
 
   if (overview.data) {
@@ -135,19 +156,5 @@ const Content = () => {
       </div>
     );
   }
-  return (
-    <>
-      <Skeleton className="h-8 w-72" />
-      <Skeleton className="h-96 w-full" />
-      <Skeleton className="h-36 w-full" />
-    </>
-  );
+  return <DashboardSkeleton />;
 };
-
-export const Dashboard = () => (
-  <main className="bg-muted/40 px-4 py-6 lg:px-6">
-    <div className="mx-auto flex max-w-[1500px] flex-col gap-6">
-      <Content />
-    </div>
-  </main>
-);
