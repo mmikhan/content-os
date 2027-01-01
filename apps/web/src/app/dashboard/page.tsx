@@ -1,6 +1,5 @@
+import { SignedIn } from "@content-os/ui/components/auth/signed-in";
 import type { Metadata } from "next";
-
-import { SignedIn } from "@/components/signed-in";
 
 import { Dashboard, DashboardSkeleton } from "./dashboard";
 
