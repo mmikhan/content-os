@@ -1,11 +1,20 @@
 "use client";
 import { UserButton } from "@content-os/ui/components/auth/user/user-button";
+import { Settings } from "lucide-react";
 import Link from "next/link";
 
 import { BillingMenuItem } from "./billing-menu-item";
 import { ModeToggle } from "./mode-toggle";
 
-const MENU_ITEMS = [<BillingMenuItem key="billing" />];
+const MENU_ITEMS = [
+  {
+    href: "/settings",
+    icon: <Settings className="text-muted-foreground" />,
+    label: "Settings",
+    visibility: "authenticated" as const,
+  },
+  <BillingMenuItem key="billing" />,
+];
 
 export default function Header() {
   return (

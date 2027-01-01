@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@better-auth-ui/core": "^1.7.37",
+    "@content-os/ai": "workspace:*",
     "@content-os/api": "workspace:*",
     "@content-os/auth": "workspace:*",
     "@content-os/db": "workspace:*",

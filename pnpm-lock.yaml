@@ -312,6 +312,9 @@ importers:
       '@better-auth-ui/core':
         specifier: ^1.7.37
         version: 1.7.37(e3c0e0fc6dca6b43adf74c362f7fe12f)
+      '@content-os/ai':
+        specifier: workspace:*
+        version: link:../../packages/ai
       '@content-os/api':
         specifier: workspace:*
         version: link:../../packages/api
