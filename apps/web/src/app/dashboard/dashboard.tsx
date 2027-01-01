@@ -1,1 +1,153 @@
-export const Dashboard = () => <main />;
+"use client";
+
+import { Button } from "@content-os/ui/components/button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@content-os/ui/components/card";
+import { Skeleton } from "@content-os/ui/components/skeleton";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+
+import { orpc } from "@/utils/orpc";
+
+import { Pipeline, ReviewQueue } from "./board";
+import { Bots } from "./bots";
+import { DraftDialog } from "./draft-dialog";
+import { Ideas } from "./ideas";
+import { ImpressionsChart } from "./impressions-chart";
+import { dayKey, formatDay } from "./lib";
+import type { Overview } from "./lib";
+import { NoWorkspace, SampleNotice } from "./sample-workspace";
+import { Stats } from "./stats";
+import { useDraftActions } from "./use-draft-actions";
+import { Week } from "./week";
+
+const headline = (waiting: number) => {
+  if (waiting === 0) {
+    return "Nothing needs your review";
+  }
+  return waiting === 1
+    ? "1 draft needs your review"
+    : `${waiting} drafts need your review`;
+};
+
+const Loaded = ({ now, overview }: { now: number; overview: Overview }) => {
+  const { account, drafts, ideas, metrics, runs, workspace } = overview;
+  const { timeZone } = workspace;
+  const [openId, setOpenId] = useState<string | null>(null);
+  const actions = useDraftActions(timeZone);
+  const waiting = drafts.filter(({ status }) => status === "review").length;
+
+  return (
+    <>
+      {workspace.isSample ? <SampleNotice /> : null}
+      <header className="flex flex-wrap items-baseline justify-between gap-2">
+        <h1 className="text-2xl font-semibold tracking-tight">
+          {headline(waiting)}
+        </h1>
+        <p className="text-muted-foreground text-sm">
+          {account ? `@${account.handle}, ` : ""}
+          {formatDay(dayKey(new Date(now), timeZone), {
+            day: "numeric",
+            month: "long",
+            weekday: "long",
+          })}
+        </p>
+      </header>
+      <div className="grid items-start gap-6 xl:grid-cols-[2fr_3fr]">
+        <ReviewQueue
+          actions={actions}
+          drafts={drafts}
+          onOpen={setOpenId}
+          timeZone={timeZone}
+        />
+        <div className="flex min-w-0 flex-col gap-6">
+          <Pipeline drafts={drafts} onOpen={setOpenId} timeZone={timeZone} />
+          <Stats overview={overview} />
+          <Card>
+            <CardHeader>
+              <CardTitle>Impressions, last 30 days</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ImpressionsChart metrics={metrics} />
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+      <section className="flex flex-col gap-3">
+        <h2 className="text-sm font-medium">Next 7 days</h2>
+        <Week
+          drafts={drafts}
+          now={now}
+          onOpen={setOpenId}
+          timeZone={timeZone}
+        />
+      </section>
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Bots</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Bots now={now} runs={runs} />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Ideas and swipe file</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Ideas ideas={ideas} />
+          </CardContent>
+        </Card>
+      </div>
+      <DraftDialog
+        actions={actions}
+        draft={drafts.find(({ id }) => id === openId)}
+        onClose={() => setOpenId(null)}
+        timeZone={timeZone}
+      />
+    </>
+  );
+};
+
+const Content = () => {
+  const overview = useQuery(
+    orpc.dashboard.get.queryOptions({ refetchInterval: 15_000 })
+  );
+
+  if (overview.data) {
+    return <Loaded now={overview.dataUpdatedAt} overview={overview.data} />;
+  }
+  if (overview.data === null) {
+    return <NoWorkspace />;
+  }
+  if (overview.isError) {
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <p>Your dashboard didn&apos;t load.</p>
+        <Button onClick={async () => await overview.refetch()}>
+          Try again
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <>
+      <Skeleton className="h-8 w-72" />
+      <Skeleton className="h-96 w-full" />
+      <Skeleton className="h-36 w-full" />
+    </>
+  );
+};
+
+export const Dashboard = () => (
+  <main className="bg-muted/40 px-4 py-6 lg:px-6">
+    <div className="mx-auto flex max-w-[1500px] flex-col gap-6">
+      <Content />
+    </div>
+  </main>
+);
