@@ -10,6 +10,7 @@ import {
 } from "@content-os/ui/components/card";
 import { Skeleton } from "@content-os/ui/components/skeleton";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Suspense } from "react";
 import { toast } from "sonner";
 
 import { ProfileForm } from "@/components/profile-form";
@@ -18,6 +19,7 @@ import { orpc } from "@/utils/orpc";
 
 import { Keys } from "./keys";
 import { Models } from "./models";
+import { XAccount, XResult } from "./x-account";
 
 const Profile = ({ niche, voice }: { niche: string; voice: string }) => {
   const queryClient = useQueryClient();
@@ -51,7 +53,7 @@ export const SettingsSkeleton = () => (
   </>
 );
 
-export const Settings = () => {
+const LoadedSettings = () => {
   const settings = useQuery(orpc.settings.get.queryOptions());
 
   if (settings.data === undefined) {
@@ -84,7 +86,7 @@ export const Settings = () => {
     );
   }
 
-  const { bots, defaultModel, defaultProvider, keys, niche, voice } =
+  const { bots, defaultModel, defaultProvider, keys, niche, voice, x } =
     settings.data;
 
   return (
@@ -95,6 +97,14 @@ export const Settings = () => {
         </CardHeader>
         <CardContent>
           <Profile niche={niche} voice={voice} />
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>X account</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <XAccount {...x} />
         </CardContent>
       </Card>
       <Card>
@@ -133,3 +143,13 @@ export const Settings = () => {
     </>
   );
 };
+
+export const Settings = () => (
+  <>
+    {/* The address is only known in the browser, so the page stays static. */}
+    <Suspense>
+      <XResult />
+    </Suspense>
+    <LoadedSettings />
+  </>
+);
