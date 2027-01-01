@@ -342,6 +342,15 @@ export const createSampleWorkspace = async (
       taken: [],
       timeZone,
     }).filter((_, index) => index % 2 === 1);
+    // One a day, at a posting time, over the three days before today.
+    const past = nextFreeSlots({
+      count: PUBLISHED.length * 4,
+      now: ago((PUBLISHED.length + 1) * DAY),
+      taken: [],
+      timeZone,
+    })
+      .filter((_, index) => index % 4 === 1)
+      .toReversed();
     const posts = [
       ...SCHEDULED.map((row, index) => ({
         row,
@@ -350,7 +359,7 @@ export const createSampleWorkspace = async (
       })),
       ...PUBLISHED.map((row, index) => ({
         row,
-        scheduledFor: ago((index + 1) * DAY),
+        scheduledFor: past[index] ?? now,
         status: "published" as const,
       })),
     ].map((post) => ({ ...post, draftId: crypto.randomUUID() }));
