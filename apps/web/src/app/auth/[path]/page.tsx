@@ -14,6 +14,9 @@ const PATHS = new Set<string>([
   viewPaths.auth.signUp,
 ]);
 
+// The path decides between a page and a 404, so nothing can be shown before it.
+export const instant = false;
+
 export const generateStaticParams = () => [...PATHS].map((path) => ({ path }));
 
 export default async function AuthPage({
