@@ -26,14 +26,11 @@ pnpm install
 
 This project uses PostgreSQL with Drizzle ORM.
 
-1. Make sure you have a PostgreSQL database set up.
-2. Update your `apps/web/.env` file with your PostgreSQL connection details.
+1. Start the local database (Docker Compose): `pnpm run db:start`
+2. Check that `DATABASE_URL` in `apps/web/.env` points to it.
+3. Apply the migrations: `pnpm run db:migrate`
 
-3. Apply the schema to your database:
-
-```bash
-pnpm run db:push
-```
+After changing a file in `packages/db/src/schema`, run `pnpm run db:generate` and commit the new migration.
 
 Then, run the development server:
 
