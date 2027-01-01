@@ -14,6 +14,7 @@
     "@content-os/ai": "workspace:*",
     "@content-os/auth": "workspace:*",
     "@content-os/db": "workspace:*",
+    "@opencoredev/social-sdk": "^0.7.0",
     "@orpc/client": "catalog:",
     "@orpc/openapi": "catalog:",
     "@orpc/server": "catalog:",
