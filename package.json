@@ -1,0 +1,51 @@
+{
+  "name": "content-os",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "check-types": "turbo run check-types",
+    "dev:web": "turbo run dev -F web --",
+    "db:push": "turbo run db:push -F @content-os/db --",
+    "db:studio": "turbo run db:studio -F @content-os/db --",
+    "db:generate": "pnpm --filter @content-os/db db:generate",
+    "db:migrate": "turbo run db:migrate -F @content-os/db --",
+    "db:start": "turbo run db:start -F @content-os/db --",
+    "db:watch": "turbo run db:watch -F @content-os/db --",
+    "db:stop": "turbo run db:stop -F @content-os/db --",
+    "db:down": "turbo run db:down -F @content-os/db --",
+    "deploy:setup": "pnpm dlx vercel link",
+    "dev:vercel": "pnpm dlx vercel dev -L",
+    "env:preview": "tsx scripts/sync-vercel-env.ts preview",
+    "env:production": "tsx scripts/sync-vercel-env.ts production",
+    "deploy": "pnpm dlx vercel deploy",
+    "deploy:prod": "pnpm dlx vercel deploy --prod",
+    "deploy:check": "pnpm dlx vercel deploy --dry",
+    "env:generate": "varlock codegen --path ./apps/web/ && varlock codegen --path ./packages/db/",
+    "postinstall": "varlock codegen --path ./apps/web/ && varlock codegen --path ./packages/db/",
+    "auth:generate": "cd apps/web && pnpm run auth:generate",
+    "check": "ultracite check",
+    "fix": "ultracite fix"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@content-os/config": "workspace:*",
+    "@types/node": "catalog:",
+    "lefthook": "latest",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "tsx": "^4.23.16",
+    "turbo": "^2.11.17",
+    "typescript": "catalog:",
+    "ultracite": "8.4.2",
+    "varlock": "catalog:"
+  },
+  "packageManager": "pnpm@12.30.1"
+}
