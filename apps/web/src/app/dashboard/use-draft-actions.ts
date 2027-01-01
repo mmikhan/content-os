@@ -63,6 +63,15 @@ export const useDraftActions = (timeZone: string) => {
       },
     })
   );
+  const retry = useMutation(
+    orpc.draft.retry.mutationOptions({
+      ...settle,
+      onSuccess: () => {
+        toast.success("Sending it now");
+      },
+    })
+  );
+  const confirm = useMutation(orpc.draft.confirm.mutationOptions(settle));
   const approve = useMutation(
     orpc.draft.approve.mutationOptions({
       ...settle,
@@ -96,12 +105,17 @@ export const useDraftActions = (timeZone: string) => {
 
   return {
     approve: (ids: string[]) => approve.mutate({ ids }),
+    confirm: (id: string, isPosted: boolean) =>
+      confirm.mutate({ id, isPosted }),
     discard: (id: string) => discard.mutate({ id }),
     isPending:
       approve.isPending ||
+      confirm.isPending ||
       discard.isPending ||
+      retry.isPending ||
       save.isPending ||
       unschedule.isPending,
+    retry: (id: string) => retry.mutate({ id }),
     save: (draft: { id: string; segments: string[] }, onSaved: () => void) =>
       save.mutate(draft, { onSuccess: onSaved }),
     unschedule: (id: string) => unschedule.mutate({ ids: [id] }),

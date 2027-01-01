@@ -21,8 +21,8 @@ import { DraftDialog } from "./draft-dialog";
 import { GetIdeas, Ideas } from "./ideas";
 import { ImpressionsChart } from "./impressions-chart";
 import { dayKey, formatDay } from "./lib";
-import type { Overview } from "./lib";
-import { ModelNotice, NoWorkspace, SampleNotice } from "./sample-workspace";
+import type { Draft, Overview } from "./lib";
+import { NoWorkspace, SampleNotice, SetupNotice } from "./sample-workspace";
 import { Stats } from "./stats";
 import { useDraftActions } from "./use-draft-actions";
 import { Week } from "./week";
@@ -46,8 +46,14 @@ const Loaded = ({ now, overview }: { now: number; overview: Overview }) => {
 
   return (
     <>
-      {workspace.isSample ? <SampleNotice /> : null}
-      {workspace.isSample || workspace.hasModel ? null : <ModelNotice />}
+      {workspace.isSample ? (
+        <SampleNotice />
+      ) : (
+        <SetupNotice
+          accountStatus={account?.status}
+          hasModel={workspace.hasModel}
+        />
+      )}
       <header className="flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-2xl font-semibold tracking-tight">
           {headline(waiting)}
@@ -147,14 +153,22 @@ export const DashboardSkeleton = () => (
   </>
 );
 
+const isGoingOut = ({ isLate, publicationStatus, scheduledFor }: Draft) =>
+  publicationStatus === "publishing" ||
+  (publicationStatus === "scheduled" &&
+    !isLate &&
+    scheduledFor !== null &&
+    scheduledFor.getTime() <= Date.now());
+
 // Sample bots look busy forever, so only real ones are worth polling for.
 const isBusy = (overview: Overview | null | undefined) =>
   Boolean(
     overview &&
     !overview.workspace.isSample &&
-    overview.runs.some(
-      ({ status }) => status === "queued" || status === "running"
-    )
+    (overview.drafts.some(isGoingOut) ||
+      overview.runs.some(
+        ({ status }) => status === "queued" || status === "running"
+      ))
   );
 
 export const Dashboard = () => {

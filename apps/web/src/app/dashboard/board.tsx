@@ -1,4 +1,4 @@
-import { hasBlanks } from "@content-os/ai/text";
+import { hasBlanks, isOverLimit } from "@content-os/ai/text";
 import { Badge } from "@content-os/ui/components/badge";
 import { Button } from "@content-os/ui/components/button";
 import { cn } from "@content-os/ui/lib/utils";
@@ -64,7 +64,10 @@ const DropColumn = ({
 
 const publicationProblem = (draft: Draft) => {
   if (draft.publicationStatus === "failed") {
-    return "Failed to post";
+    return "Didn't post";
+  }
+  if (draft.isLate) {
+    return "Late";
   }
   return draft.publicationStatus === "unknown" ? "Check on X" : null;
 };
@@ -99,7 +102,8 @@ const DraftCard = ({
         needsReview && "border-signal border-l-2",
         isDragging && "shadow-lg"
       )}
-      ref={ref}
+      // A card that can't move must not be announced as a disabled button.
+      ref={column ? ref : undefined}
     >
       <button
         className={cn(
@@ -131,6 +135,11 @@ const DraftCard = ({
         {needsReview && hasBlanks(draft.segments) ? (
           <span className="text-signal mt-2 block text-xs">
             Fill in the [brackets]
+          </span>
+        ) : null}
+        {needsReview && isOverLimit(draft.segments) ? (
+          <span className="text-destructive mt-2 block text-xs">
+            Too long for X
           </span>
         ) : null}
         {problem ? (
@@ -169,7 +178,9 @@ export const ReviewQueue = ({
 }) => {
   const review = drafts.filter((draft) => draft.status === "review");
   const ready = canApprove
-    ? review.filter(({ segments }) => !hasBlanks(segments))
+    ? review.filter(
+        ({ segments }) => !hasBlanks(segments) && !isOverLimit(segments)
+      )
     : [];
 
   return (
@@ -275,7 +286,7 @@ export const Pipeline = ({
         empty={
           canApprove
             ? "Approve a draft or drop it here to schedule it."
-            : "Connecting an X account isn't available yet."
+            : "Connect your X account in Settings to schedule posts."
         }
         id="scheduled"
       >

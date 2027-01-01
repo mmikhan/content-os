@@ -79,12 +79,16 @@ export const NoWorkspace = () => {
   );
 };
 
-export const ModelNotice = () => (
+const SettingsNotice = ({
+  description,
+  title,
+}: {
+  description: string;
+  title: string;
+}) => (
   <Alert>
-    <AlertTitle>Add an AI key to start writing</AlertTitle>
-    <AlertDescription>
-      Your bots need a key and a default model before they can work.
-    </AlertDescription>
+    <AlertTitle>{title}</AlertTitle>
+    <AlertDescription>{description}</AlertDescription>
     <AlertAction className="static mt-2 sm:absolute sm:mt-0">
       <Link className={buttonVariants({ size: "sm" })} href="/settings">
         Open settings
@@ -92,6 +96,38 @@ export const ModelNotice = () => (
     </AlertAction>
   </Alert>
 );
+
+/** The next thing that keeps an own workspace from working, one at a time. */
+export const SetupNotice = ({
+  accountStatus,
+  hasModel,
+}: {
+  accountStatus: string | undefined;
+  hasModel: boolean;
+}) => {
+  if (accountStatus === "reconnect_required") {
+    return (
+      <SettingsNotice
+        description="Nothing goes out until you connect your account again."
+        title="X needs you to reconnect"
+      />
+    );
+  }
+  if (!hasModel) {
+    return (
+      <SettingsNotice
+        description="Your bots need a key and a default model before they can work."
+        title="Add an AI key to start writing"
+      />
+    );
+  }
+  return accountStatus ? null : (
+    <SettingsNotice
+      description="You can write and edit drafts now. Scheduling them needs your X account."
+      title="Connect X to schedule posts"
+    />
+  );
+};
 
 export const SampleNotice = () => {
   const remove = useMutation(
