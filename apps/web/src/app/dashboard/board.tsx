@@ -1,3 +1,4 @@
+import { hasBlanks } from "@content-os/ai/text";
 import { Badge } from "@content-os/ui/components/badge";
 import { Button } from "@content-os/ui/components/button";
 import { cn } from "@content-os/ui/lib/utils";
@@ -88,6 +89,11 @@ const DraftCard = ({
             {draft.segments[0]}
           </span>
         ) : null}
+        {needsReview && hasBlanks(draft.segments) ? (
+          <span className="text-signal mt-2 block text-xs">
+            Fill in the [brackets]
+          </span>
+        ) : null}
         {problem ? (
           <Badge className="mt-2" variant="destructive">
             {problem}
@@ -101,27 +107,32 @@ const DraftCard = ({
 
 export const ReviewQueue = ({
   actions,
+  canApprove,
   drafts,
   onOpen,
   timeZone,
 }: {
   actions: DraftActions;
+  canApprove: boolean;
   drafts: Draft[];
   onOpen: (id: string) => void;
   timeZone: string;
 }) => {
   const review = drafts.filter((draft) => draft.status === "review");
+  const ready = canApprove
+    ? review.filter(({ segments }) => !hasBlanks(segments))
+    : [];
 
   return (
     <Column
       action={
-        review.length > 1 ? (
+        ready.length > 1 ? (
           <Button
             disabled={actions.isPending}
-            onClick={() => actions.approve(review.map(({ id }) => id))}
+            onClick={() => actions.approve(ready.map(({ id }) => id))}
             size="sm"
           >
-            Approve all {review.length}
+            Approve all {ready.length}
           </Button>
         ) : null
       }
@@ -137,13 +148,23 @@ export const ReviewQueue = ({
           timeZone={timeZone}
         >
           <div className="flex gap-2 px-3 pb-3">
+            {ready.includes(draft) ? (
+              <Button
+                aria-label={`Approve ${draft.title}`}
+                disabled={actions.isPending}
+                onClick={() => actions.approve([draft.id])}
+                size="sm"
+              >
+                Approve
+              </Button>
+            ) : null}
             <Button
-              aria-label={`Approve ${draft.title}`}
-              disabled={actions.isPending}
-              onClick={() => actions.approve([draft.id])}
+              aria-label={`Edit ${draft.title}`}
+              onClick={() => onOpen(draft.id)}
               size="sm"
+              variant="outline"
             >
-              Approve
+              Edit
             </Button>
             <Button
               aria-label={`Discard ${draft.title}`}
@@ -162,10 +183,12 @@ export const ReviewQueue = ({
 };
 
 export const Pipeline = ({
+  canApprove,
   drafts,
   onOpen,
   timeZone,
 }: {
+  canApprove: boolean;
   drafts: Draft[];
   onOpen: (id: string) => void;
   timeZone: string;
@@ -178,7 +201,9 @@ export const Pipeline = ({
     },
     {
       drafts: drafts.filter(isUpcoming),
-      empty: "Approve a draft to schedule it.",
+      empty: canApprove
+        ? "Approve a draft to schedule it."
+        : "Connecting an X account isn't available yet.",
       title: "Scheduled",
     },
     {

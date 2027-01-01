@@ -29,6 +29,14 @@ export const Bots = ({ now, runs }: { now: number; runs: Run[] }) => {
       b.createdAt.getTime() - a.createdAt.getTime()
   );
 
+  if (sorted.length === 0) {
+    return (
+      <p className="text-muted-foreground py-6 text-center text-xs">
+        No bot has run yet.
+      </p>
+    );
+  }
+
   return (
     <ul className="divide-y">
       {sorted.map((run) => (

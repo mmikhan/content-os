@@ -3,6 +3,7 @@
 import { Button } from "@content-os/ui/components/button";
 import {
   Card,
+  CardAction,
   CardContent,
   CardHeader,
   CardTitle,
@@ -16,11 +17,11 @@ import { orpc } from "@/utils/orpc";
 import { Pipeline, ReviewQueue } from "./board";
 import { Bots } from "./bots";
 import { DraftDialog } from "./draft-dialog";
-import { Ideas } from "./ideas";
+import { GetIdeas, Ideas } from "./ideas";
 import { ImpressionsChart } from "./impressions-chart";
 import { dayKey, formatDay } from "./lib";
 import type { Overview } from "./lib";
-import { NoWorkspace, SampleNotice } from "./sample-workspace";
+import { ModelNotice, NoWorkspace, SampleNotice } from "./sample-workspace";
 import { Stats } from "./stats";
 import { useDraftActions } from "./use-draft-actions";
 import { Week } from "./week";
@@ -39,11 +40,13 @@ const Loaded = ({ now, overview }: { now: number; overview: Overview }) => {
   const { timeZone } = workspace;
   const [openId, setOpenId] = useState<string | null>(null);
   const actions = useDraftActions(timeZone);
+  const canApprove = account?.status === "connected";
   const waiting = drafts.filter(({ status }) => status === "review").length;
 
   return (
     <>
       {workspace.isSample ? <SampleNotice /> : null}
+      {workspace.isSample || workspace.hasModel ? null : <ModelNotice />}
       <header className="flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-2xl font-semibold tracking-tight">
           {headline(waiting)}
@@ -60,12 +63,18 @@ const Loaded = ({ now, overview }: { now: number; overview: Overview }) => {
       <div className="grid items-start gap-6 xl:grid-cols-[2fr_3fr]">
         <ReviewQueue
           actions={actions}
+          canApprove={canApprove}
           drafts={drafts}
           onOpen={setOpenId}
           timeZone={timeZone}
         />
         <div className="flex min-w-0 flex-col gap-6">
-          <Pipeline drafts={drafts} onOpen={setOpenId} timeZone={timeZone} />
+          <Pipeline
+            canApprove={canApprove}
+            drafts={drafts}
+            onOpen={setOpenId}
+            timeZone={timeZone}
+          />
           <Stats overview={overview} />
           <Card>
             <CardHeader>
@@ -98,14 +107,26 @@ const Loaded = ({ now, overview }: { now: number; overview: Overview }) => {
         <Card>
           <CardHeader>
             <CardTitle>Ideas and swipe file</CardTitle>
+            {workspace.isSample ? null : (
+              <CardAction>
+                <GetIdeas
+                  isRunning={runs.some(
+                    ({ bot, status }) =>
+                      bot === "idea_engine" &&
+                      (status === "queued" || status === "running")
+                  )}
+                />
+              </CardAction>
+            )}
           </CardHeader>
           <CardContent>
-            <Ideas ideas={ideas} />
+            <Ideas canWrite={!workspace.isSample} ideas={ideas} />
           </CardContent>
         </Card>
       </div>
       <DraftDialog
         actions={actions}
+        canApprove={canApprove}
         draft={drafts.find(({ id }) => id === openId)}
         onClose={() => setOpenId(null)}
         timeZone={timeZone}

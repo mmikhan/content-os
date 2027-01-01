@@ -6,17 +6,28 @@ import {
   AlertDescription,
   AlertTitle,
 } from "@content-os/ui/components/alert";
-import { Button } from "@content-os/ui/components/button";
+import { Button, buttonVariants } from "@content-os/ui/components/button";
 import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from "@content-os/ui/components/empty";
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@content-os/ui/components/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@content-os/ui/components/dialog";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 import { toast } from "sonner";
 
+import { WorkspaceSetup } from "@/components/workspace-setup";
 import { orpc } from "@/utils/orpc";
 
 const useSettle = () => {
@@ -36,15 +47,22 @@ export const NoWorkspace = () => {
   );
 
   return (
-    <Empty>
-      <EmptyHeader>
-        <EmptyTitle>See how your content desk works</EmptyTitle>
-        <EmptyDescription>
-          Load a sample workspace to review drafts, fill the calendar and browse
-          ideas. Nothing gets posted anywhere.
-        </EmptyDescription>
-      </EmptyHeader>
-      <EmptyContent>
+    <Card className="mx-auto w-full max-w-xl">
+      <CardHeader>
+        <CardTitle>
+          <h1>Set up your workspace</h1>
+        </CardTitle>
+        <CardDescription>
+          Two answers are enough to start. You can change them later.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <WorkspaceSetup />
+      </CardContent>
+      <CardFooter className="flex-wrap justify-between gap-3">
+        <p className="text-muted-foreground text-xs">
+          Just looking? The sample has made-up drafts and numbers.
+        </p>
         <Button
           disabled={load.isPending}
           onClick={() =>
@@ -52,13 +70,28 @@ export const NoWorkspace = () => {
               timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
             })
           }
+          variant="outline"
         >
           {load.isPending ? "Loading sample…" : "Load sample workspace"}
         </Button>
-      </EmptyContent>
-    </Empty>
+      </CardFooter>
+    </Card>
   );
 };
+
+export const ModelNotice = () => (
+  <Alert>
+    <AlertTitle>Add an AI key to start writing</AlertTitle>
+    <AlertDescription>
+      Your bots need a key and a default model before they can work.
+    </AlertDescription>
+    <AlertAction className="static mt-2 sm:absolute sm:mt-0">
+      <Link className={buttonVariants({ size: "sm" })} href="/settings">
+        Open settings
+      </Link>
+    </AlertAction>
+  </Alert>
+);
 
 export const SampleNotice = () => {
   const remove = useMutation(
@@ -72,7 +105,21 @@ export const SampleNotice = () => {
         The posts, numbers and bot activity are made up. Nothing here is posted
         to X.
       </AlertDescription>
-      <AlertAction>
+      <AlertAction className="static mt-2 flex gap-2 sm:absolute sm:mt-0">
+        <Dialog>
+          <DialogTrigger render={<Button size="sm" />}>
+            Set up your own
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Set up your workspace</DialogTitle>
+              <DialogDescription>
+                This replaces the sample workspace.
+              </DialogDescription>
+            </DialogHeader>
+            <WorkspaceSetup />
+          </DialogContent>
+        </Dialog>
         <Button
           disabled={remove.isPending}
           onClick={() => remove.mutate({})}

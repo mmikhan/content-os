@@ -102,7 +102,8 @@ export const dashboardRouter = {
           })
           .from(idea)
           .where(eq(idea.workspaceId, workspace.id))
-          .orderBy(desc(idea.createdAt))
+          // One run saves its ideas at the same moment, so the ID settles ties.
+          .orderBy(desc(idea.createdAt), idea.id)
           .limit(30),
         db
           .select({ total: count() })
