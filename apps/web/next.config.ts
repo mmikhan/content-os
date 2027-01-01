@@ -1,5 +1,6 @@
 import { varlockNextConfigPlugin } from "@varlock/nextjs-integration/plugin";
 import type { NextConfig } from "next";
+import { withWorkflow } from "workflow/next";
 
 const withVarlock = varlockNextConfigPlugin();
 
@@ -16,4 +17,7 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
 };
 
-export default withVarlock(nextConfig);
+// Varlock may return its config without a promise, and Workflow expects one.
+export default withWorkflow(
+  async (phase, context) => await withVarlock(nextConfig)(phase, context)
+);

@@ -1,16 +1,21 @@
 import type { Context as ApiContext } from "@content-os/api/context";
 import type { NextRequest } from "next/server";
+import { start } from "workflow/api";
 
-import { db, auth } from "./services";
+import { ENV } from "./env.server";
+import { auth, db } from "./services";
+import { botRunWorkflow } from "./workflows/bot-run";
 
-export async function createContext(req: NextRequest): Promise<ApiContext> {
+export const createContext = async (req: NextRequest): Promise<ApiContext> => {
   const session = await auth.api.getSession({
     headers: req.headers,
   });
   return {
     db,
+    encryptionKey: ENV.CREDENTIAL_ENCRYPTION_KEY,
     session,
+    startRun: async (runId) => {
+      await start(botRunWorkflow, [runId]);
+    },
   };
-}
-
-export type Context = Awaited<ReturnType<typeof createContext>>;
+};
