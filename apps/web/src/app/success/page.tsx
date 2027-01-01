@@ -1,15 +1,30 @@
-export default async function SuccessPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ checkout_id: string }>;
-}) {
-  const params = await searchParams;
-  const { checkout_id } = params;
+import { buttonVariants } from "@content-os/ui/components/button";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@content-os/ui/components/empty";
+import type { Metadata } from "next";
+import Link from "next/link";
 
+export const metadata: Metadata = { title: "Payment received · Content OS" };
+
+export default function SuccessPage() {
   return (
-    <div className="px-4 py-8">
-      <h1>Payment Successful!</h1>
-      {checkout_id && <p>Checkout ID: {checkout_id}</p>}
-    </div>
+    <Empty>
+      <EmptyHeader>
+        <EmptyTitle>Payment received</EmptyTitle>
+        <EmptyDescription>
+          Thanks for upgrading. Your plan updates within a minute.
+        </EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent>
+        <Link className={buttonVariants()} href="/dashboard">
+          Go to your dashboard
+        </Link>
+      </EmptyContent>
+    </Empty>
   );
 }

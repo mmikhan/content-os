@@ -85,7 +85,12 @@ export const dashboardRouter = {
           })
           .from(botRun)
           .where(eq(botRun.workspaceId, workspace.id))
-          .orderBy(botRun.bot, desc(botRun.createdAt)),
+          .orderBy(
+            botRun.bot,
+            // Work in progress first, so the page knows to keep checking.
+            desc(inArray(botRun.status, ["queued", "running"])),
+            desc(botRun.createdAt)
+          ),
         db
           .select({
             bot: idea.bot,
@@ -97,7 +102,8 @@ export const dashboardRouter = {
           })
           .from(idea)
           .where(eq(idea.workspaceId, workspace.id))
-          .orderBy(desc(idea.createdAt))
+          // One run saves its ideas at the same moment, so the ID settles ties.
+          .orderBy(desc(idea.createdAt), idea.id)
           .limit(30),
         db
           .select({ total: count() })
@@ -118,6 +124,7 @@ export const dashboardRouter = {
       metrics,
       runs,
       workspace: {
+        hasModel: Boolean(workspace.defaultModel),
         isSample: workspace.isSample,
         timeZone: workspace.timezone,
       },
