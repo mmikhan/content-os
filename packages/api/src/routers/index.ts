@@ -1,13 +1,15 @@
 import type { RouterClient } from "@orpc/server";
 
-import { protectedProcedure, publicProcedure } from "../index";
+import { publicProcedure } from "../index";
+import { dashboardRouter } from "./dashboard";
+import { draftRouter } from "./draft";
+import { workspaceRouter } from "./workspace";
 
 export const appRouter = {
+  dashboard: dashboardRouter,
+  draft: draftRouter,
   healthCheck: publicProcedure.handler(() => "OK"),
-  privateData: protectedProcedure.handler(({ context }) => ({
-    message: "This is private",
-    user: context.session?.user,
-  })),
+  workspace: workspaceRouter,
 };
 export type AppRouter = typeof appRouter;
 export type AppRouterClient = RouterClient<typeof appRouter>;
