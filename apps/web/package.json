@@ -27,7 +27,6 @@
     "@swc/helpers": "^0.5.24",
     "@tanstack/react-query": "^5.108.10",
     "@varlock/nextjs-integration": "2.0.1",
-    "ai": "^7.1.23",
     "babel-plugin-react-compiler": "^1.0.0",
     "better-auth": "catalog:",
     "lucide-react": "catalog:",
