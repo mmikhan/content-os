@@ -7,3 +7,23 @@ pre-commit:
     - run: pnpm exec ultracite fix {staged_files}
       glob: "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,json,jsonc,css,scss,less,vue,svelte,astro,html,md,mdx,yaml,yml,graphql,gql}"
       stage_fixed: true
+      exclude:
+        - .wxt/*
+        - .node-modules/*
+        - packages/ui/src/components/**
+
+    - name: "check types"
+      run: pnpm run check-types
+
+prepare-commit-msg:
+  commands:
+    commitizen:
+      interactive: true
+      run: 'case "{2}" in \{2\}|"") pnpm cz --hook;; esac'
+      env:
+        LEFTHOOK: "0"
+
+commit-msg:
+  commands:
+    "lint commit message":
+      run: pnpm commitlint --edit {1}
