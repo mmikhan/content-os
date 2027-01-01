@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { hasBlanks, xLength } from "./text";
+import { hasBlanks, isOverLimit, mentionsLink, xLength } from "./text";
 
 test("counts plain text by character", () => {
   assert.equal(xLength("Ship it."), 8);
@@ -22,4 +22,15 @@ test("counts emoji and CJK double", () => {
 test("finds details the author still has to fill in", () => {
   assert.equal(hasBlanks(["We grew [number]% last month"]), true);
   assert.equal(hasBlanks(["Nothing to fill in", "Here either"]), false);
+});
+
+test("checks every post of a thread against the limit", () => {
+  assert.equal(isOverLimit(["a".repeat(280), "b"]), false);
+  assert.equal(isOverLimit(["a", "b".repeat(281)]), true);
+});
+
+test("spots links, with or without https", () => {
+  assert.equal(mentionsLink("Read https://example.com/post"), true);
+  assert.equal(mentionsLink("Try example.com today"), true);
+  assert.equal(mentionsLink("No link here. Just text."), false);
 });

@@ -1,5 +1,10 @@
-import { hasBlanks, X_POST_LIMIT, xLength } from "@content-os/ai/text";
-import { Button } from "@content-os/ui/components/button";
+import {
+  hasBlanks,
+  isOverLimit,
+  X_POST_LIMIT,
+  xLength,
+} from "@content-os/ai/text";
+import { Button, buttonVariants } from "@content-os/ui/components/button";
 import {
   Dialog,
   DialogContent,
@@ -138,7 +143,7 @@ const ReviewDraft = ({
             {describe(draft, timeZone)}
             {canApprove
               ? ""
-              : ". You can't schedule it yet, because connecting an X account isn't available."}
+              : ". Connect your X account in Settings to schedule it."}
           </DialogDescription>
         </DialogHeader>
         <div className="max-h-[60svh] overflow-y-auto border-y px-px">
@@ -220,7 +225,9 @@ const ReviewDraft = ({
             </Button>
             {canApprove ? (
               <Button
-                disabled={!canSave || hasBlanks(segments)}
+                disabled={
+                  !canSave || hasBlanks(segments) || isOverLimit(segments)
+                }
                 onClick={() =>
                   save(() => {
                     actions.approve([draft.id]);
@@ -235,6 +242,91 @@ const ReviewDraft = ({
         )}
       </DialogContent>
     </Dialog>
+  );
+};
+
+const PublicationProblem = ({ draft }: { draft: Draft }) => {
+  const message = (() => {
+    if (draft.publicationStatus === "unknown") {
+      return "We lost touch with X while sending this. Look at your profile, then tell us if it's there. We won't send it again until you do.";
+    }
+    return draft.isLate
+      ? "This should have gone out by now."
+      : draft.publicationError;
+  })();
+  return message ? (
+    <p className="text-destructive text-sm" role="alert">
+      {message}
+    </p>
+  ) : null;
+};
+
+const PublicationActions = ({
+  actions,
+  draft,
+  onClose,
+}: {
+  actions: DraftActions;
+  draft: Draft;
+  onClose: () => void;
+}) => {
+  const { isLate, platformPostIds, publicationStatus } = draft;
+  const [firstPost] = platformPostIds ?? [];
+  const isStopped = publicationStatus === "failed" || isLate;
+  const canReturn =
+    !firstPost && (publicationStatus === "scheduled" || isStopped);
+  const act = (action: () => void) => () => {
+    action();
+    onClose();
+  };
+
+  return (
+    <DialogFooter>
+      {firstPost ? (
+        <a
+          className={buttonVariants({ variant: "outline" })}
+          href={`https://x.com/i/status/${firstPost}`}
+          rel="noreferrer"
+          target="_blank"
+        >
+          View on X
+        </a>
+      ) : null}
+      {canReturn ? (
+        <Button
+          disabled={actions.isPending}
+          onClick={act(() => actions.unschedule(draft.id))}
+          variant="outline"
+        >
+          Move back to review
+        </Button>
+      ) : null}
+      {isStopped ? (
+        <Button
+          disabled={actions.isPending}
+          onClick={act(() => actions.retry(draft.id))}
+        >
+          {firstPost ? "Post the rest" : "Post now"}
+        </Button>
+      ) : null}
+      {publicationStatus === "unknown" ? (
+        <>
+          <Button
+            disabled={actions.isPending}
+            onClick={act(() => actions.confirm(draft.id, false))}
+            variant="outline"
+          >
+            It isn&apos;t there
+          </Button>
+          <Button
+            disabled={actions.isPending}
+            onClick={act(() => actions.confirm(draft.id, true))}
+          >
+            It&apos;s on X
+          </Button>
+        </>
+      ) : null}
+    </DialogFooter>
   );
 };
 
@@ -270,20 +362,8 @@ const ReadDraft = ({
           </li>
         ) : null}
       </ol>
-      {draft.publicationStatus === "scheduled" ? (
-        <DialogFooter>
-          <Button
-            disabled={actions.isPending}
-            onClick={() => {
-              actions.unschedule(draft.id);
-              onClose();
-            }}
-            variant="outline"
-          >
-            Move back to review
-          </Button>
-        </DialogFooter>
-      ) : null}
+      <PublicationProblem draft={draft} />
+      <PublicationActions actions={actions} draft={draft} onClose={onClose} />
     </DialogContent>
   </Dialog>
 );

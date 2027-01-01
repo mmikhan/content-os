@@ -5,10 +5,11 @@ import {
   publication,
 } from "@content-os/db/schema/content";
 import { dailyMetric, socialAccount } from "@content-os/db/schema/social";
-import { and, count, desc, eq, gte, inArray, or } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, ne, or } from "drizzle-orm";
 
 import { workspaceProcedure } from "../index";
 import { dayIn } from "../lib/slots";
+import { LATE_AFTER } from "./draft";
 
 const DAY = 86_400_000;
 
@@ -31,7 +32,12 @@ export const dashboardRouter = {
             status: socialAccount.status,
           })
           .from(socialAccount)
-          .where(eq(socialAccount.workspaceId, workspace.id)),
+          .where(
+            and(
+              eq(socialAccount.workspaceId, workspace.id),
+              ne(socialAccount.status, "disconnected")
+            )
+          ),
         db
           .select({
             day: dailyMetric.day,
@@ -55,6 +61,8 @@ export const dashboardRouter = {
             createdAt: draft.createdAt,
             format: draft.format,
             id: draft.id,
+            platformPostIds: publication.platformPostIds,
+            publicationError: publication.error,
             publicationStatus: publication.status,
             scheduledFor: publication.scheduledFor,
             segments: draft.segments,
@@ -118,7 +126,14 @@ export const dashboardRouter = {
 
     return {
       account: accounts[0] ?? null,
-      drafts,
+      drafts: drafts.map((row) => ({
+        ...row,
+        isLate:
+          !workspace.isSample &&
+          row.publicationStatus === "scheduled" &&
+          row.scheduledFor !== null &&
+          row.scheduledFor.getTime() < now - LATE_AFTER,
+      })),
       ideas,
       ideasThisWeek: ideasThisWeek[0]?.total ?? 0,
       metrics,

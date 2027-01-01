@@ -1,12 +1,13 @@
 import { PROVIDERS, WRITING_BOTS } from "@content-os/ai/catalog";
 import { KeyRejectedError, listModels } from "@content-os/ai/providers";
+import { socialAccount } from "@content-os/db/schema/social";
 import {
   aiCredential,
   botConfig,
   workspace as workspaceTable,
 } from "@content-os/db/schema/workspace";
 import { ORPCError } from "@orpc/server";
-import { and, eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { z } from "zod";
 
 import { ownWorkspaceProcedure, workspaceProcedure } from "../index";
@@ -38,7 +39,7 @@ export const settingsRouter = {
     if (!workspace || workspace.isSample) {
       return null;
     }
-    const [keys, bots] = await Promise.all([
+    const [keys, bots, accounts] = await Promise.all([
       db
         .select({
           hint: aiCredential.keyHint,
@@ -55,6 +56,15 @@ export const settingsRouter = {
         })
         .from(botConfig)
         .where(eq(botConfig.workspaceId, workspace.id)),
+      db
+        .select({ handle: socialAccount.handle, status: socialAccount.status })
+        .from(socialAccount)
+        .where(
+          and(
+            eq(socialAccount.workspaceId, workspace.id),
+            ne(socialAccount.status, "disconnected")
+          )
+        ),
     ]);
     return {
       bots,
@@ -63,6 +73,7 @@ export const settingsRouter = {
       keys,
       niche: workspace.niche ?? "",
       voice: workspace.voice ?? "",
+      x: { account: accounts[0] ?? null, isAvailable: context.xApp !== null },
     };
   }),
 

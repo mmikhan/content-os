@@ -50,10 +50,7 @@ export const platformApp = pgTable(
   ]
 );
 
-/**
- * A connected profile. OAuth tokens are not stored here: they belong in the
- * Social SDK's encrypted credential store, added with the X connection.
- */
+/** A connected profile. Its OAuth tokens are in `socialCredential`. */
 export const socialAccount = pgTable(
   "social_account",
   {
@@ -83,6 +80,22 @@ export const socialAccount = pgTable(
     index("social_account_platform_app_idx").on(table.platformAppId),
   ]
 );
+
+/**
+ * OAuth tokens for a connected profile. Only ciphertext is stored. Access
+ * tokens are refreshed in the background, and each refresh token works once, so
+ * the lease lets one worker refresh at a time.
+ */
+export const socialCredential = pgTable("social_credential", {
+  socialAccountId: uuid("social_account_id")
+    .primaryKey()
+    .references(() => socialAccount.id, { onDelete: "cascade" }),
+  encryptedToken: text("encrypted_token").notNull(),
+  /** Changes on every write, so a slow worker can't overwrite a newer token. */
+  revision: uuid("revision").defaultRandom().notNull(),
+  leaseToken: uuid("lease_token"),
+  leaseExpiresAt: timestamp("lease_expires_at", { withTimezone: true }),
+});
 
 export const competitor = pgTable(
   "competitor",

@@ -37,6 +37,13 @@ export const xLength = (text: string) => {
   return length;
 };
 
+export const isOverLimit = (segments: readonly string[]) =>
+  segments.some((segment) => xLength(segment) > X_POST_LIMIT);
+
+/** X turns bare domains into links too, and charges far more for those posts. */
+export const mentionsLink = (text: string) =>
+  /https?:\/\/|\b[a-z\d-]+\.[a-z]{2,}\b/iu.test(text);
+
 /**
  * Bots leave [brackets] where only the author knows the fact. A draft with any
  * left must not be approved.
