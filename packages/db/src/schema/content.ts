@@ -215,7 +215,8 @@ export const publication = pgTable(
       () => autoPostGrant.id,
       { onDelete: "cascade" }
     ),
-    platformPostId: text("platform_post_id"),
+    /** One per post that went out, in order. A thread grows this as it posts. */
+    platformPostIds: text("platform_post_ids").array().default([]).notNull(),
     publishedAt: timestamp("published_at", { withTimezone: true }),
     error: text("error"),
   },

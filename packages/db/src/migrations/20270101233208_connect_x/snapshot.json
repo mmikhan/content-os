@@ -1,0 +1,209 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "c25be9f4-48e8-41f6-a89f-c95d7acfb6f8",
+  "prevIds": ["09796819-f202-49e9-89f2-7df3666fd94c"],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "social_credential"],
+      "writes": [
+        "s|tbl|public.social_credential",
+        "n|tbl|public.social_credential",
+        "e|tbl|public.social_credential",
+        "n|rel|public.social_credential",
+        "n|type|public.social_credential",
+        "n|rel|public.social_credential_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "publication",
+        "platform_post_ids"
+      ],
+      "writes": [
+        "s|col|public.publication.platform_post_ids",
+        "n|col|public.publication.platform_post_ids",
+        "e|col|public.publication.platform_post_ids"
+      ],
+      "reads": ["n|tbl|public.publication", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "publication",
+        "platform_post_id"
+      ],
+      "writes": [
+        "s|col|public.publication.platform_post_id",
+        "n|col|public.publication.platform_post_id",
+        "e|col|public.publication.platform_post_id"
+      ],
+      "reads": ["n|tbl|public.publication", "n|sch|public"]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "social_credential"],
+      "writes": [
+        "s|fk|public.social_credential.social_credential_social_account_id_social_account_id_fkey",
+        "n|fk|public.social_credential.social_credential_social_account_id_social_account_id_fkey",
+        "e|fk|public.social_credential.social_credential_social_account_id_social_account_id_fkey",
+        "n|con|public.social_credential.social_credential_social_account_id_social_account_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.social_credential",
+        "n|sch|public",
+        "n|tbl|public.social_account",
+        "n|sch|public",
+        "n|col|public.social_credential.social_account_id",
+        "n|col|public.social_account.id",
+        "e|uniqueness|public.social_account.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "social_credential",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "publication",
+        "name": "platform_post_ids",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "social_credential",
+        "name": "social_account_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "social_credential",
+        "name": "encrypted_token",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "social_credential",
+        "name": "revision",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "social_credential",
+        "name": "lease_token",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "social_credential",
+        "name": "lease_expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "social_credential",
+        "name": "social_credential_social_account_id_social_account_id_fkey",
+        "nameExplicit": false,
+        "columns": ["social_account_id"],
+        "schemaTo": "public",
+        "tableTo": "social_account",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "social_credential",
+        "name": "social_credential_pkey",
+        "columns": ["social_account_id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"publication\",\"platform_post_id\"]"
+    }
+  ]
+}
