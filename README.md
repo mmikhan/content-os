@@ -48,9 +48,20 @@ Customers bring their own AI keys. Each workspace stores them encrypted with `CR
 echo "CREDENTIAL_ENCRYPTION_KEY=$(openssl rand -base64 32)" >> apps/web/.env
 ```
 
-Use a different key for each environment and back up the production one. If it changes or gets lost, no saved AI key can be read and every customer has to add theirs again.
+Use a different key for each environment and back up the production one. If it changes or gets lost, no saved AI key can be read and every customer has to add theirs again. It protects the X sign-ins too.
 
 `packages/ai` holds the providers, prompts and X text rules. The browser may import `@content-os/ai/catalog` and `@content-os/ai/text`; the other files are for the server. Bots run in the background through `apps/web/src/workflows/bot-run.ts`.
+
+## Posting to X
+
+Customers connect their X account to our developer app, and we pay X for every post. Until the app is set up, Settings says connecting isn't available.
+
+1. Create an app at [console.x.com](https://console.x.com) with OAuth 2.0 turned on, type "Web App" and read and write access.
+2. Register the callback `http://localhost:3001/api/x/callback`, and the same path on each deployed domain.
+3. Buy credits for the app. X charges about $0.015 for a post and $0.20 for one with a link. The `api_usage` table keeps an estimate per workspace.
+4. Put the OAuth 2.0 client ID and secret in `apps/web/.env` as `X_CLIENT_ID` and `X_CLIENT_SECRET`.
+
+Approving a draft starts `apps/web/src/workflows/publish.ts`, which waits for the post's time and sends it. If X may have received a post but didn't confirm it, the post is marked "Check on X" and is never sent again until its author says it isn't there.
 
 ## UI Customization
 
