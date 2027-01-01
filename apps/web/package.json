@@ -17,6 +17,8 @@
     "@content-os/auth": "workspace:*",
     "@content-os/db": "workspace:*",
     "@content-os/ui": "workspace:*",
+    "@dnd-kit/dom": "^0.5.4",
+    "@dnd-kit/react": "^0.5.4",
     "@orpc/client": "catalog:",
     "@orpc/openapi": "catalog:",
     "@orpc/server": "catalog:",
