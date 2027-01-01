@@ -2,25 +2,25 @@ import { hasBlanks } from "@content-os/ai/text";
 import { Badge } from "@content-os/ui/components/badge";
 import { Button } from "@content-os/ui/components/button";
 import { cn } from "@content-os/ui/lib/utils";
+import { useDraggable, useDragOperation, useDroppable } from "@dnd-kit/react";
+import { GripVertical } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { COLUMN_NAMES, dragColumnOf } from "./board-drag";
+import type { DragColumn } from "./board-drag";
 import { FORMAT_NAMES, formatSlot, isUpcoming } from "./lib";
 import type { Draft } from "./lib";
 import type { DraftActions } from "./use-draft-actions";
 
-const Column = ({
-  action,
-  children,
-  count,
-  empty,
-  title,
-}: {
+interface ColumnProps {
   action?: ReactNode;
   children: ReactNode;
   count: number;
   empty: string;
   title: string;
-}) => (
+}
+
+const Column = ({ action, children, count, empty, title }: ColumnProps) => (
   <section className="flex min-w-0 flex-col gap-3">
     <header className="flex h-7 items-center gap-2 text-sm">
       <h3 className="font-medium">{title}</h3>
@@ -37,6 +37,31 @@ const Column = ({
   </section>
 );
 
+const DropColumn = ({
+  id,
+  ...props
+}: Omit<ColumnProps, "title"> & { id: DragColumn }) => {
+  const { isDropTarget, ref } = useDroppable({
+    accept: id === "review" ? "scheduled" : "review",
+    id,
+  });
+  const { source } = useDragOperation();
+  const canDrop = Boolean(source && source.type !== id);
+
+  return (
+    <div
+      className={cn(
+        "h-full min-w-0 outline-2 outline-offset-8 outline-transparent transition-colors outline-dashed",
+        canDrop && "outline-foreground/20",
+        isDropTarget && "bg-accent outline-foreground/60"
+      )}
+      ref={ref}
+    >
+      <Column {...props} title={COLUMN_NAMES[id]} />
+    </div>
+  );
+};
+
 const publicationProblem = (draft: Draft) => {
   if (draft.publicationStatus === "failed") {
     return "Failed to post";
@@ -47,26 +72,40 @@ const publicationProblem = (draft: Draft) => {
 const DraftCard = ({
   children,
   draft,
+  isBusy,
   onOpen,
   timeZone,
 }: {
   children?: ReactNode;
   draft: Draft;
+  isBusy: boolean;
   onOpen: (id: string) => void;
   timeZone: string;
 }) => {
   const needsReview = draft.status === "review";
   const problem = publicationProblem(draft);
+  const column = dragColumnOf(draft);
+  const { handleRef, isDragging, ref } = useDraggable({
+    data: { title: draft.title },
+    disabled: !column || isBusy,
+    id: draft.id,
+    type: column ?? "fixed",
+  });
 
   return (
     <li
       className={cn(
-        "bg-card ring-foreground/10 ring-1",
-        needsReview && "border-signal border-l-2"
+        "bg-card ring-foreground/10 relative ring-1",
+        needsReview && "border-signal border-l-2",
+        isDragging && "shadow-lg"
       )}
+      ref={ref}
     >
       <button
-        className="hover:bg-muted/50 focus-visible:ring-ring block w-full p-3 text-left outline-none focus-visible:ring-2"
+        className={cn(
+          "hover:bg-muted/50 focus-visible:ring-ring block w-full p-3 text-left outline-none focus-visible:ring-2",
+          column && "pr-9"
+        )}
         onClick={() => onOpen(draft.id)}
         type="button"
       >
@@ -101,6 +140,16 @@ const DraftCard = ({
         ) : null}
       </button>
       {children}
+      {column ? (
+        <button
+          aria-label={`Move ${draft.title}`}
+          className="text-muted-foreground hover:text-foreground focus-visible:ring-ring absolute top-1.5 right-1 flex size-7 cursor-grab touch-none items-center justify-center outline-none focus-visible:ring-2"
+          ref={handleRef}
+          type="button"
+        >
+          <GripVertical aria-hidden className="size-4" />
+        </button>
+      ) : null}
     </li>
   );
 };
@@ -124,7 +173,7 @@ export const ReviewQueue = ({
     : [];
 
   return (
-    <Column
+    <DropColumn
       action={
         ready.length > 1 ? (
           <Button
@@ -138,16 +187,17 @@ export const ReviewQueue = ({
       }
       count={review.length}
       empty="You're all caught up. New drafts land here for your approval."
-      title="Needs review"
+      id="review"
     >
       {review.map((draft) => (
         <DraftCard
           draft={draft}
+          isBusy={actions.isPending}
           key={draft.id}
           onOpen={onOpen}
           timeZone={timeZone}
         >
-          <div className="flex gap-2 px-3 pb-3">
+          <div className="flex gap-2 px-3 pb-3" data-no-drag>
             {ready.includes(draft) ? (
               <Button
                 aria-label={`Approve ${draft.title}`}
@@ -178,62 +228,66 @@ export const ReviewQueue = ({
           </div>
         </DraftCard>
       ))}
-    </Column>
+    </DropColumn>
   );
 };
 
 export const Pipeline = ({
   canApprove,
   drafts,
+  isBusy,
   onOpen,
   timeZone,
 }: {
   canApprove: boolean;
   drafts: Draft[];
+  isBusy: boolean;
   onOpen: (id: string) => void;
   timeZone: string;
 }) => {
-  const columns = [
-    {
-      drafts: drafts.filter((draft) => draft.status === "writing"),
-      empty: "Nothing is being written right now.",
-      title: "Writing",
-    },
-    {
-      drafts: drafts.filter(isUpcoming),
-      empty: canApprove
-        ? "Approve a draft to schedule it."
-        : "Connecting an X account isn't available yet.",
-      title: "Scheduled",
-    },
-    {
-      drafts: drafts
-        .filter((draft) => draft.publicationStatus === "published")
-        .toReversed(),
-      empty: "Nothing published in the last 7 days.",
-      title: "Published this week",
-    },
-  ];
+  const writing = drafts.filter((draft) => draft.status === "writing");
+  const scheduled = drafts.filter(isUpcoming);
+  const published = drafts
+    .filter((draft) => draft.publicationStatus === "published")
+    .toReversed();
+  const renderCards = (shown: Draft[]) =>
+    shown.map((draft) => (
+      <DraftCard
+        draft={draft}
+        isBusy={isBusy}
+        key={draft.id}
+        onOpen={onOpen}
+        timeZone={timeZone}
+      />
+    ));
 
   return (
     <div className="grid gap-6 md:grid-cols-3">
-      {columns.map((column) => (
-        <Column
-          count={column.drafts.length}
-          empty={column.empty}
-          key={column.title}
-          title={column.title}
-        >
-          {column.drafts.map((draft) => (
-            <DraftCard
-              draft={draft}
-              key={draft.id}
-              onOpen={onOpen}
-              timeZone={timeZone}
-            />
-          ))}
-        </Column>
-      ))}
+      <Column
+        count={writing.length}
+        empty="Nothing is being written right now."
+        title="Writing"
+      >
+        {renderCards(writing)}
+      </Column>
+      <DropColumn
+        count={scheduled.length}
+        empty={
+          canApprove
+            ? "Approve a draft or drop it here to schedule it."
+            : "Connecting an X account isn't available yet."
+        }
+        id="scheduled"
+      >
+        {renderCards(scheduled)}
+      </DropColumn>
+      <Column
+        count={published.length}
+        empty="Nothing published in the last 7 days."
+        title="Published this week"
+      >
+        {renderCards(published)}
+      </Column>
     </div>
   );
 };

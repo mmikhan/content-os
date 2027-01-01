@@ -15,6 +15,7 @@ import { useState } from "react";
 import { orpc } from "@/utils/orpc";
 
 import { Pipeline, ReviewQueue } from "./board";
+import { BoardDrag } from "./board-drag";
 import { Bots } from "./bots";
 import { DraftDialog } from "./draft-dialog";
 import { GetIdeas, Ideas } from "./ideas";
@@ -60,32 +61,35 @@ const Loaded = ({ now, overview }: { now: number; overview: Overview }) => {
           })}
         </p>
       </header>
-      <div className="grid items-start gap-6 xl:grid-cols-[2fr_3fr]">
-        <ReviewQueue
-          actions={actions}
-          canApprove={canApprove}
-          drafts={drafts}
-          onOpen={setOpenId}
-          timeZone={timeZone}
-        />
-        <div className="flex min-w-0 flex-col gap-6">
-          <Pipeline
+      <BoardDrag actions={actions}>
+        <div className="grid items-start gap-6 xl:grid-cols-[2fr_3fr]">
+          <ReviewQueue
+            actions={actions}
             canApprove={canApprove}
             drafts={drafts}
             onOpen={setOpenId}
             timeZone={timeZone}
           />
-          <Stats overview={overview} />
-          <Card>
-            <CardHeader>
-              <CardTitle>Impressions, last 30 days</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ImpressionsChart metrics={metrics} />
-            </CardContent>
-          </Card>
+          <div className="flex min-w-0 flex-col gap-6">
+            <Pipeline
+              canApprove={canApprove}
+              drafts={drafts}
+              isBusy={actions.isPending}
+              onOpen={setOpenId}
+              timeZone={timeZone}
+            />
+            <Stats overview={overview} />
+            <Card>
+              <CardHeader>
+                <CardTitle>Impressions, last 30 days</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ImpressionsChart metrics={metrics} />
+              </CardContent>
+            </Card>
+          </div>
         </div>
-      </div>
+      </BoardDrag>
       <section className="flex flex-col gap-3">
         <h2 className="text-sm font-medium">Next 7 days</h2>
         <Week

@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { orpc } from "@/utils/orpc";
 
 import { formatSlot } from "./lib";
+import type { Draft } from "./lib";
 
 export const useDraftActions = (timeZone: string) => {
   const queryClient = useQueryClient();
@@ -15,7 +16,37 @@ export const useDraftActions = (timeZone: string) => {
       await queryClient.invalidateQueries({ queryKey: orpc.dashboard.key() }),
   };
 
-  const unschedule = useMutation(orpc.draft.unschedule.mutationOptions(settle));
+  // Moves the cards right away. Settling reloads the real state, which also
+  // puts them back if the server said no.
+  const move = async (
+    ids: string[],
+    to: Pick<Draft, "publicationStatus" | "scheduledFor" | "status">
+  ) => {
+    const queryKey = orpc.dashboard.get.queryKey();
+    await queryClient.cancelQueries({ queryKey });
+    queryClient.setQueryData(
+      queryKey,
+      (overview) =>
+        overview && {
+          ...overview,
+          drafts: overview.drafts.map((draft) =>
+            ids.includes(draft.id) ? { ...draft, ...to } : draft
+          ),
+        }
+    );
+  };
+
+  const unschedule = useMutation(
+    orpc.draft.unschedule.mutationOptions({
+      ...settle,
+      onMutate: async ({ ids }) =>
+        await move(ids, {
+          publicationStatus: null,
+          scheduledFor: null,
+          status: "review",
+        }),
+    })
+  );
   const discard = useMutation(
     orpc.draft.discard.mutationOptions({
       ...settle,
@@ -35,6 +66,13 @@ export const useDraftActions = (timeZone: string) => {
   const approve = useMutation(
     orpc.draft.approve.mutationOptions({
       ...settle,
+      onMutate: async ({ ids }) =>
+        await move(ids, {
+          publicationStatus: "scheduled",
+          // The server picks the time.
+          scheduledFor: null,
+          status: "approved",
+        }),
       onSuccess: (scheduled) => {
         const [first] = scheduled;
         toast.success(
