@@ -1,0 +1,375 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "09796819-f202-49e9-89f2-7df3666fd94c",
+  "prevIds": ["e5f7eaf0-3965-4a7a-87b2-b90b240cacc2"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "bot_run", "idea_id"],
+      "writes": [
+        "s|col|public.bot_run.idea_id",
+        "n|col|public.bot_run.idea_id",
+        "e|col|public.bot_run.idea_id"
+      ],
+      "reads": ["n|tbl|public.bot_run", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "bot_run", "draft_id"],
+      "writes": [
+        "s|col|public.bot_run.draft_id",
+        "n|col|public.bot_run.draft_id",
+        "e|col|public.bot_run.draft_id"
+      ],
+      "reads": ["n|tbl|public.bot_run", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "bot_run", "provider"],
+      "writes": [
+        "s|col|public.bot_run.provider",
+        "n|col|public.bot_run.provider",
+        "e|col|public.bot_run.provider"
+      ],
+      "reads": [
+        "n|tbl|public.bot_run",
+        "n|sch|public",
+        "n|enum|public.ai_provider"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "bot_run", "model"],
+      "writes": [
+        "s|col|public.bot_run.model",
+        "n|col|public.bot_run.model",
+        "e|col|public.bot_run.model"
+      ],
+      "reads": ["n|tbl|public.bot_run", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "bot_run", "input_tokens"],
+      "writes": [
+        "s|col|public.bot_run.input_tokens",
+        "n|col|public.bot_run.input_tokens",
+        "e|col|public.bot_run.input_tokens"
+      ],
+      "reads": ["n|tbl|public.bot_run", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "bot_run", "output_tokens"],
+      "writes": [
+        "s|col|public.bot_run.output_tokens",
+        "n|col|public.bot_run.output_tokens",
+        "e|col|public.bot_run.output_tokens"
+      ],
+      "reads": ["n|tbl|public.bot_run", "n|sch|public"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "bot_run", "bot_run_idea_idx"],
+      "writes": [
+        "s|idx|public.bot_run_idea_idx",
+        "n|idx|public.bot_run_idea_idx",
+        "e|idx|public.bot_run_idea_idx",
+        "n|rel|public.bot_run_idea_idx"
+      ],
+      "reads": [
+        "n|tbl|public.bot_run",
+        "n|sch|public",
+        "n|col|public.bot_run.idea_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "bot_run", "bot_run_draft_idx"],
+      "writes": [
+        "s|idx|public.bot_run_draft_idx",
+        "n|idx|public.bot_run_draft_idx",
+        "e|idx|public.bot_run_draft_idx",
+        "n|rel|public.bot_run_draft_idx"
+      ],
+      "reads": [
+        "n|tbl|public.bot_run",
+        "n|sch|public",
+        "n|col|public.bot_run.draft_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "bot_run",
+        "bot_run_one_active_idx"
+      ],
+      "writes": [
+        "s|idx|public.bot_run_one_active_idx",
+        "n|idx|public.bot_run_one_active_idx",
+        "e|idx|public.bot_run_one_active_idx",
+        "n|rel|public.bot_run_one_active_idx"
+      ],
+      "reads": [
+        "n|tbl|public.bot_run",
+        "n|sch|public",
+        "n|col|public.bot_run.workspace_id",
+        "n|col|public.bot_run.bot"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "bot_run"],
+      "writes": [
+        "s|fk|public.bot_run.bot_run_idea_id_idea_id_fkey",
+        "n|fk|public.bot_run.bot_run_idea_id_idea_id_fkey",
+        "e|fk|public.bot_run.bot_run_idea_id_idea_id_fkey",
+        "n|con|public.bot_run.bot_run_idea_id_idea_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.bot_run",
+        "n|sch|public",
+        "n|tbl|public.idea",
+        "n|sch|public",
+        "n|col|public.bot_run.idea_id",
+        "n|col|public.idea.id",
+        "e|uniqueness|public.idea.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "bot_run"],
+      "writes": [
+        "s|fk|public.bot_run.bot_run_draft_id_draft_id_fkey",
+        "n|fk|public.bot_run.bot_run_draft_id_draft_id_fkey",
+        "e|fk|public.bot_run.bot_run_draft_id_draft_id_fkey",
+        "n|con|public.bot_run.bot_run_draft_id_draft_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.bot_run",
+        "n|sch|public",
+        "n|tbl|public.draft",
+        "n|sch|public",
+        "n|col|public.bot_run.draft_id",
+        "n|col|public.draft.id",
+        "e|uniqueness|public.draft.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bot_run",
+        "name": "idea_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bot_run",
+        "name": "draft_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bot_run",
+        "name": "provider",
+        "type": "ai_provider",
+        "typeSchema": "public",
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bot_run",
+        "name": "model",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bot_run",
+        "name": "input_tokens",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bot_run",
+        "name": "output_tokens",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bot_run",
+        "name": "bot_run_idea_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "idea_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bot_run",
+        "name": "bot_run_draft_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "draft_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bot_run",
+        "name": "bot_run_one_active_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspace_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "bot",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "coalesce(\"idea_id\", \"workspace_id\")",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"status\" in ('queued', 'running')",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bot_run",
+        "name": "bot_run_idea_id_idea_id_fkey",
+        "nameExplicit": false,
+        "columns": ["idea_id"],
+        "schemaTo": "public",
+        "tableTo": "idea",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bot_run",
+        "name": "bot_run_draft_id_draft_id_fkey",
+        "nameExplicit": false,
+        "columns": ["draft_id"],
+        "schemaTo": "public",
+        "tableTo": "draft",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    }
+  ]
+}

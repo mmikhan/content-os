@@ -11,10 +11,11 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
 
 import { user } from "./auth";
 import { socialAccount, sourcePost } from "./social";
-import { botEnum, workspace } from "./workspace";
+import { aiProviderEnum, botEnum, workspace } from "./workspace";
 
 export const botRunStatusEnum = pgEnum("bot_run_status", [
   "queued",
@@ -71,6 +72,19 @@ export const botRun = pgTable(
     error: text("error"),
     /** 0 to 100. */
     progress: integer("progress").default(0).notNull(),
+    /** What Hook Lab or Draft Writer is working from. */
+    ideaId: uuid("idea_id").references((): AnyPgColumn => idea.id, {
+      onDelete: "cascade",
+    }),
+    /** The draft being written. */
+    draftId: uuid("draft_id").references((): AnyPgColumn => draft.id, {
+      onDelete: "set null",
+    }),
+    /** Recorded per run so people can see what they paid their provider for. */
+    provider: aiProviderEnum("provider"),
+    model: text("model"),
+    inputTokens: integer("input_tokens"),
+    outputTokens: integer("output_tokens"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -81,6 +95,16 @@ export const botRun = pgTable(
       table.workspaceId,
       table.createdAt
     ),
+    index("bot_run_idea_idx").on(table.ideaId),
+    index("bot_run_draft_idx").on(table.draftId),
+    // A double click must not pay for the same work twice.
+    uniqueIndex("bot_run_one_active_idx")
+      .on(
+        table.workspaceId,
+        table.bot,
+        sql`coalesce(${table.ideaId}, ${table.workspaceId})`
+      )
+      .where(sql`${table.status} in ('queued', 'running')`),
     check("bot_run_progress_range", sql`${table.progress} between 0 and 100`),
   ]
 );
