@@ -1,4 +1,6 @@
+import { workspace } from "@content-os/db/schema/workspace";
 import { ORPCError, os } from "@orpc/server";
+import { desc, eq } from "drizzle-orm";
 
 import type { Context } from "./context";
 
@@ -6,7 +8,7 @@ export const o = os.$context<Context>();
 
 export const publicProcedure = o;
 
-const requireAuth = o.middleware(async ({ context, next }) => {
+const requireAuth = o.middleware(({ context, next }) => {
   if (!context.session?.user) {
     throw new ORPCError("UNAUTHORIZED");
   }
@@ -18,3 +20,16 @@ const requireAuth = o.middleware(async ({ context, next }) => {
 });
 
 export const protectedProcedure = publicProcedure.use(requireAuth);
+
+/** Adds the signed-in person's workspace, or null before they have one. */
+export const workspaceProcedure = protectedProcedure.use(
+  async ({ context, next }) => {
+    const [current] = await context.db
+      .select()
+      .from(workspace)
+      .where(eq(workspace.ownerId, context.session.user.id))
+      .orderBy(workspace.isSample, desc(workspace.createdAt))
+      .limit(1);
+    return next({ context: { workspace: current ?? null } });
+  }
+);
