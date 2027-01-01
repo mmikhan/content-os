@@ -6,7 +6,10 @@ import { toast } from "sonner";
 
 import { authClient } from "@/lib/auth-client";
 
+export const BILLING_KEY = ["billing"];
+
 export const BillingMenuItem = () => {
+  const { data: session } = authClient.useSession();
   const plan = useQuery({
     meta: { silent: true },
     queryFn: async () => {
@@ -16,7 +19,8 @@ export const BillingMenuItem = () => {
       }
       return (data?.active_subscriptions?.length ?? 0) > 0 ? "pro" : "free";
     },
-    queryKey: ["billing", "plan"],
+    enabled: Boolean(session),
+    queryKey: [...BILLING_KEY, "plan"],
     retry: false,
     staleTime: 60_000,
   });
@@ -30,6 +34,10 @@ export const BillingMenuItem = () => {
       toast.error("Billing didn't open. Try again in a moment.");
     }
   };
+
+  if (!session) {
+    return null;
+  }
 
   if (!plan.data) {
     return (

@@ -1,8 +1,11 @@
 "use client";
+import { UserButton } from "@content-os/ui/components/auth/user/user-button";
 import Link from "next/link";
 
+import { BillingMenuItem } from "./billing-menu-item";
 import { ModeToggle } from "./mode-toggle";
-import UserMenu from "./user-menu";
+
+const MENU_ITEMS = [<BillingMenuItem key="billing" />];
 
 export default function Header() {
   return (
@@ -12,7 +15,7 @@ export default function Header() {
       </Link>
       <div className="flex items-center gap-2">
         <ModeToggle />
-        <UserMenu />
+        <UserButton align="end" hideSettings links={MENU_ITEMS} size="icon" />
       </div>
     </header>
   );

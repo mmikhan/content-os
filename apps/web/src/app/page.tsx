@@ -5,5 +5,5 @@ import { auth } from "../services";
 
 export default async function Home() {
   const session = await auth.api.getSession({ headers: await headers() });
-  redirect(session?.user ? "/dashboard" : "/login");
+  redirect(session?.user ? "/dashboard" : "/auth/sign-in");
 }
