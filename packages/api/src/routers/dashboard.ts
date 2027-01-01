@@ -85,7 +85,12 @@ export const dashboardRouter = {
           })
           .from(botRun)
           .where(eq(botRun.workspaceId, workspace.id))
-          .orderBy(botRun.bot, desc(botRun.createdAt)),
+          .orderBy(
+            botRun.bot,
+            // Work in progress first, so the page knows to keep checking.
+            desc(inArray(botRun.status, ["queued", "running"])),
+            desc(botRun.createdAt)
+          ),
         db
           .select({
             bot: idea.bot,
@@ -118,6 +123,7 @@ export const dashboardRouter = {
       metrics,
       runs,
       workspace: {
+        hasModel: Boolean(workspace.defaultModel),
         isSample: workspace.isSample,
         timeZone: workspace.timezone,
       },

@@ -33,3 +33,16 @@ export const workspaceProcedure = protectedProcedure.use(
     return next({ context: { workspace: current ?? null } });
   }
 );
+
+/** For anything that spends money or posts: sample workspaces can't do it. */
+export const ownWorkspaceProcedure = workspaceProcedure.use(
+  ({ context, next }) => {
+    const { workspace: current } = context;
+    if (!current || current.isSample) {
+      throw new ORPCError("PRECONDITION_FAILED", {
+        message: "Set up your own workspace first.",
+      });
+    }
+    return next({ context: { workspace: current } });
+  }
+);

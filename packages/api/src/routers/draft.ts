@@ -1,3 +1,4 @@
+import { hasBlanks } from "@content-os/ai/text";
 import { draft, publication } from "@content-os/db/schema/content";
 import { socialAccount } from "@content-os/db/schema/social";
 import { ORPCError } from "@orpc/server";
@@ -59,9 +60,15 @@ export const draftRouter = {
               inArray(draft.id, input.ids)
             )
           )
-          .returning({ id: draft.id });
+          .returning({ id: draft.id, segments: draft.segments });
         if (approved.length === 0) {
           throw changed();
+        }
+        // Throwing rolls the approval back.
+        if (approved.some(({ segments }) => hasBlanks(segments))) {
+          throw new ORPCError("PRECONDITION_FAILED", {
+            message: "Fill in the parts in [brackets] before approving.",
+          });
         }
 
         const now = new Date();
@@ -125,6 +132,31 @@ export const draftRouter = {
         )
         .returning({ id: draft.id });
       if (!discarded) {
+        throw changed();
+      }
+    }),
+
+  update: workspaceProcedure
+    .input(
+      z.object({
+        id: z.uuid(),
+        segments: z.array(z.string().trim().min(1).max(25_000)).min(1).max(25),
+      })
+    )
+    .handler(async ({ context, input }) => {
+      const workspace = requireWorkspace(context.workspace);
+      const [updated] = await context.db
+        .update(draft)
+        .set({ segments: input.segments })
+        .where(
+          and(
+            eq(draft.id, input.id),
+            eq(draft.workspaceId, workspace.id),
+            eq(draft.status, "review")
+          )
+        )
+        .returning({ id: draft.id });
+      if (!updated) {
         throw changed();
       }
     }),
